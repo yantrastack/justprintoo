@@ -2,33 +2,32 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { useCart, cart } from "@/lib/cart-store";
 import { formatINR } from "@/lib/products";
-import { orders, newOrderId } from "@/lib/orders";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { CheckCircle2, Truck, CreditCard, QrCode, ShieldCheck, Package } from "lucide-react";
+import { CheckCircle2, Truck, MessageCircle, Package } from "lucide-react";
+import { BRAND, whatsappUrl } from "@/lib/contact";
 import { cn } from "@/lib/utils";
-import { toast } from "sonner";
 
 export const Route = createFileRoute("/checkout")({
   head: () => ({
     meta: [
-      { title: "Checkout — JustPrint" },
+      { title: "Checkout — Justprinto.com" },
       { name: "robots", content: "noindex, nofollow" },
     ],
   }),
   component: CheckoutPage,
 });
 
-const steps = ["Shipping", "Method", "Payment", "Confirm"] as const;
+const steps = ["Shipping", "Method", "WhatsApp", "Done"] as const;
 
 function CheckoutPage() {
   const { items, total } = useCart();
   const [step, setStep] = useState(0);
   const [address, setAddress] = useState({ name: "", line1: "", city: "", pincode: "", phone: "" });
   const [shippingMethod, setShippingMethod] = useState("standard");
-  const [payMethod, setPayMethod] = useState<"card" | "qr">("card");
   const [orderId, setOrderId] = useState<string>();
+  const [orderUrl, setOrderUrl] = useState("");
   const nav = useNavigate();
 
   const shipping = shippingMethod === "express" ? 149 : total > 1000 ? 0 : 60;
@@ -36,20 +35,28 @@ function CheckoutPage() {
   const grand = total + shipping + gst;
 
   const placeOrder = () => {
-    const id = newOrderId();
-    orders.add({
-      id,
-      items,
-      total: grand,
-      address,
-      shippingMethod: shippingMethod === "express" ? "Express Courier" : "Standard",
-      createdAt: Date.now(),
-      currentStage: "placed",
-    });
+    const id = "PRN-" + Math.floor(10000 + Math.random() * 89999);
+    const url = whatsappUrl(
+      [
+        `Hi ${BRAND}, I want to place order ${id}.`,
+        "",
+        ...items.map(
+          (it) => `- ${it.name}: ${it.unitLabel}, ${it.options.turnaroundId} (${formatINR(it.price)})${it.fileName ? ` | artwork: ${it.fileName}` : ""}`,
+        ),
+        "",
+        `Delivery: ${shippingMethod}, ${shipping === 0 ? "free" : formatINR(shipping)}`,
+        `GST: ${formatINR(gst)}`,
+        `Total: ${formatINR(grand)}`,
+        "",
+        `${address.name}, ${address.phone}`,
+        `${address.line1}, ${address.city} ${address.pincode}`,
+      ].join("\n"),
+    );
+    window.open(url, "_blank", "noopener");
+    setOrderUrl(url);
     cart.clear();
     setOrderId(id);
     setStep(3);
-    toast.success("Order placed", { description: id });
   };
 
   if (items.length === 0 && !orderId) {
@@ -69,8 +76,8 @@ function CheckoutPage() {
       <ol className="mt-6 grid grid-cols-4 gap-2">
         {steps.map((s, i) => (
           <li key={s} className={cn(
-            "flex items-center gap-2 rounded-full border px-3 py-2 text-xs sm:text-sm",
-            i === step ? "border-teal bg-teal/10 text-teal" :
+            "flex min-w-0 items-center justify-center gap-2 rounded-full border px-1 py-2 text-xs sm:justify-start sm:px-3 sm:text-sm",
+            i === step ? "border-teal bg-teal/10 text-ink" :
             i < step ? "border-navy/20 bg-navy/5 text-navy" :
             "border-border text-muted-foreground",
           )}>
@@ -80,7 +87,7 @@ function CheckoutPage() {
               i === step ? "bg-teal text-teal-foreground" :
               "bg-muted text-muted-foreground",
             )}>{i < step ? "✓" : i + 1}</span>
-            <span className="truncate">{s}</span>
+            <span className="sr-only truncate sm:not-sr-only">{s}</span>
           </li>
         ))}
       </ol>
@@ -91,13 +98,13 @@ function CheckoutPage() {
             <div>
               <div className="font-display text-xl font-semibold text-navy">Shipping address</div>
               <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <Field label="Full name"><Input value={address.name} onChange={(e) => setAddress({ ...address, name: e.target.value })} /></Field>
-                <Field label="Phone"><Input value={address.phone} onChange={(e) => setAddress({ ...address, phone: e.target.value })} /></Field>
-                <Field label="Address" className="sm:col-span-2"><Input value={address.line1} onChange={(e) => setAddress({ ...address, line1: e.target.value })} /></Field>
+                <Field label="Full name"><Input autoComplete="name" value={address.name} onChange={(e) => setAddress({ ...address, name: e.target.value })} /></Field>
+                <Field label="Phone"><Input type="tel" autoComplete="tel" value={address.phone} onChange={(e) => setAddress({ ...address, phone: e.target.value })} /></Field>
+                <Field label="Address" className="sm:col-span-2"><Input autoComplete="street-address" value={address.line1} onChange={(e) => setAddress({ ...address, line1: e.target.value })} /></Field>
                 <Field label="City"><Input value={address.city} onChange={(e) => setAddress({ ...address, city: e.target.value })} /></Field>
-                <Field label="Pincode"><Input value={address.pincode} onChange={(e) => setAddress({ ...address, pincode: e.target.value })} /></Field>
+                <Field label="Pincode"><Input inputMode="numeric" autoComplete="postal-code" value={address.pincode} onChange={(e) => setAddress({ ...address, pincode: e.target.value })} /></Field>
               </div>
-              <Button className="mt-6 rounded-full bg-navy text-navy-foreground hover:bg-navy/90" onClick={() => setStep(1)} disabled={!address.name || !address.line1 || !address.pincode}>
+              <Button className="mt-6 rounded-full bg-navy text-navy-foreground hover:bg-navy/90" onClick={() => setStep(1)} disabled={!address.name || !address.phone || !address.line1 || !address.pincode}>
                 Continue
               </Button>
             </div>
@@ -134,45 +141,15 @@ function CheckoutPage() {
 
           {step === 2 && (
             <div>
-              <div className="font-display text-xl font-semibold text-navy">Payment</div>
-              <div className="mt-5 grid grid-cols-2 gap-2 text-sm">
-                <button onClick={() => setPayMethod("card")} className={cn("flex items-center justify-center gap-2 rounded-full border py-3 font-medium", payMethod === "card" ? "border-teal bg-teal/10 text-teal" : "text-muted-foreground hover:border-teal/40")}>
-                  <CreditCard className="h-4 w-4" /> Card
-                </button>
-                <button onClick={() => setPayMethod("qr")} className={cn("flex items-center justify-center gap-2 rounded-full border py-3 font-medium", payMethod === "qr" ? "border-teal bg-teal/10 text-teal" : "text-muted-foreground hover:border-teal/40")}>
-                  <QrCode className="h-4 w-4" /> UPI / QR
-                </button>
-              </div>
-
-              {payMethod === "card" ? (
-                <div className="mt-5 rounded-2xl border bg-gradient-hero p-5 text-primary-foreground shadow-elegant">
-                  <div className="flex items-center justify-between text-xs text-white/70">
-                    <span>Debit / Credit Card</span>
-                    <ShieldCheck className="h-4 w-4 text-teal" />
-                  </div>
-                  <div className="mt-8 font-mono text-lg tracking-widest">4242 4242 4242 4242</div>
-                  <div className="mt-4 flex items-end justify-between text-xs text-white/70">
-                    <div><div className="uppercase">Cardholder</div><div className="mt-1 font-medium text-white">{address.name || "YOUR NAME"}</div></div>
-                    <div><div className="uppercase">Exp</div><div className="mt-1 font-medium text-white">12 / 28</div></div>
-                    <div><div className="uppercase">CVV</div><div className="mt-1 font-medium text-white">•••</div></div>
-                  </div>
-                </div>
-              ) : (
-                <div className="mt-5 flex flex-col items-center gap-3 rounded-2xl border p-6">
-                  <div className="grid h-40 w-40 grid-cols-8 grid-rows-8 gap-0.5 rounded-xl border-4 border-navy p-1">
-                    {Array.from({ length: 64 }).map((_, i) => (
-                      <div key={i} className={cn("rounded-[1px]", (i * 7 + (i % 5)) % 3 === 0 ? "bg-navy" : "bg-transparent")} />
-                    ))}
-                  </div>
-                  <div className="text-sm font-medium text-navy">Scan with any UPI app</div>
-                  <div className="text-xs text-muted-foreground">justprint@upi</div>
-                </div>
-              )}
-
-              <div className="mt-6 flex gap-2">
-                <Button variant="outline" className="rounded-full" onClick={() => setStep(1)}>Back</Button>
-                <Button className="rounded-full bg-teal text-teal-foreground shadow-teal hover:bg-teal/90" onClick={placeOrder}>
-                  Pay {formatINR(grand)}
+              <div className="font-display text-xl font-semibold text-navy">Confirm on WhatsApp</div>
+              <p className="mt-2 text-sm text-muted-foreground">
+                No online payment is taken here. We open WhatsApp with your order details; send the message and our
+                team will confirm the price, artwork and payment with you.
+              </p>
+              <div className="mt-6 flex flex-wrap gap-2">
+                <Button variant="outline" className="h-11 rounded-full" onClick={() => setStep(1)}>Back</Button>
+                <Button className="h-11 rounded-full bg-gold font-bold text-navy hover:bg-gold/85" onClick={placeOrder}>
+                  <MessageCircle className="mr-1 h-4 w-4" /> Confirm order on WhatsApp
                 </Button>
               </div>
             </div>
@@ -183,14 +160,14 @@ function CheckoutPage() {
               <div className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-teal text-teal-foreground shadow-teal">
                 <CheckCircle2 className="h-8 w-8" />
               </div>
-              <h2 className="mt-5 font-display text-3xl font-semibold text-navy">Order placed!</h2>
-              <p className="mt-2 text-muted-foreground">We've queued your job on the press. You'll get email updates at every stage.</p>
+              <h2 className="mt-5 font-display text-3xl font-semibold text-navy">Send your message to finish</h2>
+              <p className="mt-2 text-muted-foreground">Your order reaches us only when you send the WhatsApp message. Attach your artwork files there too.</p>
               <div className="mx-auto mt-6 inline-flex items-center gap-2 rounded-full bg-secondary px-5 py-2 text-sm font-medium text-navy">
-                Order ID <span className="font-display text-base text-teal">{orderId}</span>
+                Order ID <span className="font-display text-base text-ink">{orderId}</span>
               </div>
               <div className="mt-6 flex flex-wrap justify-center gap-2">
-                <Button asChild className="rounded-full bg-navy text-navy-foreground hover:bg-navy/90">
-                  <Link to="/tracker">Track order</Link>
+                <Button asChild className="rounded-full bg-gold font-bold text-navy hover:bg-gold/85">
+                  <a href={orderUrl} target="_blank" rel="noopener noreferrer">Open WhatsApp again</a>
                 </Button>
                 <Button variant="outline" className="rounded-full" onClick={() => nav({ to: "/products" })}>Continue shopping</Button>
               </div>
@@ -198,7 +175,8 @@ function CheckoutPage() {
           )}
         </div>
 
-        <aside>
+        {/* The cart is already cleared once the order is done */}
+        <aside hidden={step === 3}>
           <div className="rounded-2xl border bg-card p-5">
             <div className="font-display text-lg font-semibold text-navy">Summary</div>
             <div className="mt-4 space-y-3">
@@ -219,7 +197,7 @@ function CheckoutPage() {
               <SumRow k="GST (18%)" v={formatINR(gst)} />
               <div className="mt-3 flex items-baseline justify-between border-t pt-3">
                 <span className="font-medium">Total</span>
-                <span className="font-display text-xl font-semibold text-teal">{formatINR(grand)}</span>
+                <span className="font-display text-xl font-semibold text-ink">{formatINR(grand)}</span>
               </div>
             </div>
           </div>

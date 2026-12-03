@@ -2,10 +2,11 @@
 // behaviour. Route `head()` functions import from here so the production
 // domain, canonical URLs and structured data stay consistent in one place.
 
-import type { Product } from "./products";
+import { PRODUCTS, type Product } from "./products";
+import { BRAND, EMAIL, PHONE, SOCIALS, STREET } from "./contact";
 
 export const SITE_URL = "https://www.justprinto.com";
-export const SITE_NAME = "JustPrint";
+export const SITE_NAME = BRAND;
 
 /**
  * Branded social-share card (`public/og-image.jpg`, 1200x630). Used for both
@@ -26,6 +27,29 @@ export function absoluteUrl(path: string): string {
  */
 export function canonical(path: string) {
   return { rel: "canonical", href: absoluteUrl(path) };
+}
+
+/** Site-wide `keywords` content; product pages override it with their own. */
+export const SITE_KEYWORDS = [
+  SITE_NAME,
+  "Justprinto",
+  "Just Printo Warangal",
+  "printing press in Warangal",
+  "printing press in Girmajipet",
+  "printing shop near Radhika Theatre",
+  "urgent printing Warangal",
+  ...PRODUCTS.map((p) => `${p.name} Warangal`),
+].join(", ");
+
+export function productKeywords({ name }: Product) {
+  return [
+    name,
+    `${name} in Warangal`,
+    `${name} Girmajipet`,
+    `${name} near me`,
+    "printing press in Warangal",
+    SITE_NAME,
+  ].join(", ");
 }
 
 type SocialMetaInput = {
@@ -51,7 +75,7 @@ export function socialMeta({
     { property: "og:image", content: OG_IMAGE_URL },
     { property: "og:image:width", content: "1200" },
     { property: "og:image:height", content: "630" },
-    { property: "og:image:alt", content: `${SITE_NAME} — printing press in Hanamkonda, Warangal` },
+    { property: "og:image:alt", content: `${SITE_NAME} — printing press in Girmajipet, Warangal` },
     { name: "twitter:title", content: title },
     { name: "twitter:description", content: description },
     { name: "twitter:image", content: OG_IMAGE_URL },
@@ -63,8 +87,7 @@ export function socialMeta({
  *
  * Uses only information already published elsewhere on the site (the footer
  * and contact bar). No ratings, reviews, testimonials, customer counts,
- * social profiles, email address, opening hours or geo coordinates are
- * asserted here, and LocalBusiness is deliberately not used.
+ * opening hours or geo coordinates are asserted here, and LocalBusiness is deliberately not used.
  */
 export const ORGANIZATION_JSONLD = {
   "@context": "https://schema.org",
@@ -73,16 +96,16 @@ export const ORGANIZATION_JSONLD = {
       "@type": "Organization",
       "@id": `${SITE_URL}/#organization`,
       name: SITE_NAME,
-      legalName: "JustPrint Press Pvt. Ltd.",
       url: `${SITE_URL}/`,
-      logo: `${SITE_URL}/sb-logo.jpg`,
-      telephone: "+91-86397-36631",
+      logo: `${SITE_URL}/logo.png`,
+      telephone: `+91${PHONE}`,
+      email: EMAIL,
+      sameAs: SOCIALS.map((s) => s.url).filter(Boolean),
       address: {
         "@type": "PostalAddress",
-        streetAddress: "Hunter Road, Hanamkonda",
+        streetAddress: STREET,
         addressLocality: "Warangal",
         addressRegion: "Telangana",
-        postalCode: "506001",
         addressCountry: "IN",
       },
     },
@@ -97,26 +120,12 @@ export const ORGANIZATION_JSONLD = {
 };
 
 /**
- * "From" price for a product, in whole rupees.
- *
- * This mirrors exactly the figure already shown in the visible UI
- * (`src/routes/index.tsx` and `src/routes/products.index.tsx`), so the
- * structured data below never asserts a price the customer cannot see.
- * Keep this in sync if that visible formula ever changes.
- */
-function fromPrice(product: Product): number {
-  return Math.round(product.basePrice * Math.max(product.minQty, 50));
-}
-
-/**
  * Product structured data for a product detail route.
  *
  * Uses only values already present in `src/lib/products.ts` and already
- * rendered on the page: name, description, image and the same "from" price
- * shown in the catalog. No rating, review or stock count is asserted — the
- * offer is an open-ended `AggregateOffer` with a low price only. `image`
- * is resolved against the production origin (the same path the page's
- * `<img>` already loads).
+ * rendered on the page: name, description and image. No price, rating, review
+ * or stock count is asserted: prices depend on the options chosen. `image` is
+ * resolved against the production origin.
  */
 export function productJsonLd(product: Product) {
   return {
@@ -126,14 +135,6 @@ export function productJsonLd(product: Product) {
     description: product.description,
     image: absoluteUrl(product.image),
     brand: { "@type": "Brand", name: SITE_NAME },
-    offers: {
-      "@type": "AggregateOffer",
-      priceCurrency: "INR",
-      lowPrice: fromPrice(product),
-      availability: "https://schema.org/InStock",
-      url: absoluteUrl(`/products/${product.slug}`),
-      seller: { "@id": `${SITE_URL}/#organization` },
-    },
   };
 }
 
