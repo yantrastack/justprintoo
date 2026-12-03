@@ -1,76 +1,109 @@
-import { Link, useNavigate } from "@tanstack/react-router";
-import { Search, ShoppingCart, Bell } from "lucide-react";
+import { Link } from "@tanstack/react-router";
+import { Menu, Phone, ShoppingCart, X } from "lucide-react";
 import { useState } from "react";
-import { SidebarTrigger } from "@/components/ui/sidebar";
-import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { useCart } from "@/lib/cart-store";
-import { PRODUCTS } from "@/lib/products";
+import { BRAND, PHONE_DISPLAY, TEL_URL } from "@/lib/contact";
+import logoColor from "@/assets/brand/logo-color.webp";
+
+const NAV = [
+  { label: "Home", to: "/" },
+  { label: "Products", to: "/products" },
+  { label: "Designs", to: "/", hash: "designs" },
+  { label: "About us", to: "/", hash: "about" },
+  { label: "Contact us", to: "/", hash: "contact" },
+] as const;
+
+const icon = "grid h-11 w-11 shrink-0 place-items-center rounded-full";
 
 export function AppHeader() {
   const { count } = useCart();
-  const [q, setQ] = useState("");
-  const nav = useNavigate();
+  const [open, setOpen] = useState(false);
 
-  const matches = q.trim()
-    ? PRODUCTS.filter((p) => p.name.toLowerCase().includes(q.toLowerCase())).slice(0, 5)
-    : [];
+  const links = (className: string) =>
+    NAV.map((n) => (
+      <Link
+        key={n.label}
+        to={n.to}
+        hash={"hash" in n ? n.hash : undefined}
+        // Section links share "/" with Home, so only real pages show as current.
+        activeOptions={{
+          exact: n.to === "/",
+          includeHash: n.to === "/",
+          includeSearch: false,
+        }}
+        onClick={() => setOpen(false)}
+        className={className}
+      >
+        {n.label}
+      </Link>
+    ));
 
   return (
-    <header className="sticky top-0 z-30 border-b bg-background/85 backdrop-blur">
-      <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 px-3 py-3 sm:gap-4 sm:px-5">
-        <div className="flex items-center gap-2">
-          <SidebarTrigger className="text-foreground" />
-        </div>
-
-        <div className="relative min-w-0">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            placeholder="Search bill books, wedding cards, t-shirts…"
-            className="h-10 rounded-full border-transparent bg-muted pl-10 pr-4 focus-visible:ring-teal"
+    <header
+      className="sticky top-0 z-40 bg-white"
+      onKeyDown={(e) => e.key === "Escape" && setOpen(false)}
+    >
+      <div className="mx-auto flex max-w-[1300px] items-center gap-2 px-3 py-2 sm:gap-2.5 sm:px-[18px]">
+        <Link to="/" onClick={() => setOpen(false)} className="mr-auto min-w-0">
+          <img
+            src={logoColor}
+            alt={`${BRAND}, A Complete Printing Hub`}
+            width={600}
+            height={266}
+            className="h-auto w-[158px] lg:w-[194px]"
           />
-          {matches.length > 0 && (
-            <div className="absolute left-0 right-0 top-12 z-40 overflow-hidden rounded-2xl border bg-popover shadow-elegant">
-              {matches.map((m) => (
-                <button
-                  key={m.slug}
-                  onClick={() => {
-                    setQ("");
-                    nav({ to: "/products/$slug", params: { slug: m.slug } });
-                  }}
-                  className="flex w-full items-center gap-3 px-4 py-3 text-left text-sm hover:bg-muted"
-                >
-                  <span className="text-xl">{m.emoji}</span>
-                  <span className="flex-1">
-                    <span className="block font-medium">{m.name}</span>
-                    <span className="block text-xs text-muted-foreground">{m.tagline}</span>
-                  </span>
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
+        </Link>
 
-        <div className="flex items-center gap-1.5 sm:gap-2">
-          <Button variant="ghost" size="icon" className="hidden rounded-full sm:inline-flex">
-            <Bell className="h-4 w-4" />
-          </Button>
-          <Button asChild variant="ghost" className="relative h-10 gap-2 rounded-full px-3">
-            <Link to="/cart">
-              <ShoppingCart className="h-4 w-4" />
-              <span className="hidden sm:inline">Cart</span>
-              {count > 0 && (
-                <Badge className="ml-1 h-5 min-w-5 rounded-full bg-teal px-1.5 text-[11px] text-teal-foreground shadow-teal">
-                  {count}
-                </Badge>
-              )}
-            </Link>
-          </Button>
-        </div>
+        <nav aria-label="Main" className="mr-auto hidden gap-1 lg:flex">
+          {links(
+            "rounded-full px-4 py-2 font-semibold text-navy transition-colors hover:bg-tint aria-[current=page]:bg-tint",
+          )}
+        </nav>
+
+        <Link
+          to="/cart"
+          aria-label={`Cart, ${count} items`}
+          className={`${icon} relative border text-navy`}
+        >
+          <ShoppingCart className="h-5 w-5" />
+          {count > 0 && (
+            <span className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-gold px-1 text-xs font-bold text-navy">
+              {count}
+            </span>
+          )}
+        </Link>
+        <a
+          href={TEL_URL}
+          aria-label={`Call ${PHONE_DISPLAY}`}
+          className={`${icon} bg-navy font-bold text-white lg:flex lg:w-auto lg:items-center lg:gap-2 lg:px-5`}
+        >
+          <Phone className="h-[18px] w-[18px]" />
+          <span className="hidden lg:inline">{PHONE_DISPLAY}</span>
+        </a>
+        <button
+          type="button"
+          aria-label={open ? "Close menu" : "Open menu"}
+          aria-expanded={open}
+          aria-controls="mobile-menu"
+          onClick={() => setOpen(!open)}
+          className={`${icon} border text-navy lg:hidden`}
+        >
+          {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+        </button>
       </div>
+      <div className="h-[3px] bg-[linear-gradient(90deg,var(--navy),var(--teal),var(--gold),var(--teal),var(--navy))]" />
+
+      {open && (
+        <nav
+          id="mobile-menu"
+          aria-label="Menu"
+          className="absolute inset-x-0 top-full max-h-[calc(100dvh-90px)] overflow-y-auto bg-navy px-[18px] pb-5 pt-2 text-white animate-in fade-in slide-in-from-top-3 motion-reduce:animate-none lg:hidden"
+        >
+          {links(
+            "block border-b border-white/15 py-3 font-display text-2xl font-semibold",
+          )}
+        </nav>
+      )}
     </header>
   );
 }

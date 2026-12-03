@@ -33,6 +33,10 @@
   --color-ring-offset-background: var(--background);
   --color-teal: var(--teal);
   --color-teal-foreground: var(--teal-foreground);
+  --color-ink: var(--ink);
+  --color-gold: var(--gold);
+  --color-tint: var(--tint);
+  --color-navy-light: var(--navy-light);
   --color-navy: var(--navy);
   --color-navy-foreground: var(--navy-foreground);
   --color-sidebar: var(--sidebar);
@@ -50,6 +54,18 @@
   --color-chart-5: var(--chart-5);
   --font-display: "Fraunces", ui-serif, Georgia, serif;
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --animate-blink: blink 1.4s ease-in-out infinite;
+  @keyframes blink {
+    50% { opacity: 0.1; }
+  }
+  --animate-strip: strip 40s linear infinite;
+  @keyframes strip {
+    to { transform: translateX(-50%); }
+  }
+  --animate-register: register 7s ease-in-out infinite alternate;
+  @keyframes register {
+    to { transform: translate(-16px, -18px); }
+  }
   --shadow-elegant: 0 20px 60px -20px color-mix(in oklab, var(--primary) 30%, transparent);
   --shadow-teal: 0 12px 40px -12px color-mix(in oklab, var(--teal) 55%, transparent);
   --gradient-hero: linear-gradient(135deg, var(--primary) 0%, oklch(0.32 0.09 240) 55%, var(--teal) 130%);
@@ -58,7 +74,7 @@
 
 :root {
   --radius: 0.75rem;
-  --background: oklch(0.97 0.015 220);
+  --background: #f2f9fb;
   --foreground: oklch(0.18 0.04 258);
 
   --card: oklch(1 0 0);
@@ -82,6 +98,11 @@
   --accent-foreground: oklch(0.15 0.03 258);
   --teal: oklch(0.72 0.13 195);
   --teal-foreground: oklch(0.15 0.03 258);
+  /* Teal dark enough for text on light backgrounds */
+  --ink: #087d84;
+  --gold: #f6c445;
+  --tint: #dff1f4;
+  --navy-light: #12336b;
 
   --destructive: oklch(0.58 0.22 27);
   --destructive-foreground: oklch(0.99 0.005 240);
@@ -127,14 +148,11 @@
 }
 
 @layer base {
+  /* Keeps section links clear of the sticky header */
+  html { scroll-padding-top: 112px; }
   * { border-color: var(--color-border); }
   body {
     background-color: var(--color-background);
-    background-image:
-      radial-gradient(1200px 600px at -10% -20%, color-mix(in oklab, var(--teal) 18%, transparent), transparent 60%),
-      radial-gradient(900px 500px at 110% 10%, color-mix(in oklab, var(--navy) 14%, transparent), transparent 60%),
-      radial-gradient(700px 500px at 50% 120%, color-mix(in oklab, var(--teal) 10%, transparent), transparent 60%);
-    background-attachment: fixed;
     color: var(--color-foreground);
     font-family: var(--font-sans);
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
@@ -152,4 +170,63 @@
   background-clip: text;
   color: transparent;
   text-shadow: 0 1px 0 rgba(0,0,0,0.15);
+}
+/* Cards slide up as they scroll into view, where the browser supports it. */
+@utility rise {
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      animation: rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 55%;
+    }
+  }
+}
+@keyframes rise {
+  from { opacity: 0.25; transform: translateY(44px); }
+}
+
+/* Shared by the home, products and order pages */
+@utility eyebrow {
+  margin-bottom: 8px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+@utility product-grid {
+  display: grid;
+  align-items: start;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px 12px;
+  @media (width >= 64rem) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 34px 22px;
+  }
+}
+@utility btn-base {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 50px;
+  padding-inline: 24px;
+  border-radius: 99px;
+  font-weight: 700;
+  transition: transform 0.25s;
+  &:hover { transform: translateY(-3px); }
+}
+@utility btn-gold {
+  @apply btn-base;
+  background: linear-gradient(#ffd871, var(--gold));
+  color: var(--navy);
+}
+@utility btn-navy {
+  @apply btn-base;
+  background: linear-gradient(var(--navy-light), var(--navy));
+  color: #fff;
+}
+@utility btn-line {
+  @apply btn-base;
+  border: 1px solid var(--navy);
+  color: var(--navy);
 }

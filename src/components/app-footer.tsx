@@ -1,81 +1,119 @@
 import { Link } from "@tanstack/react-router";
-import { MapPin, Phone, Mail, Clock } from "lucide-react";
-import sbLogo from "@/assets/brand/sb-logo.jpg";
+import { Facebook, Instagram, Twitter } from "lucide-react";
+import logoGold from "@/assets/brand/logo-gold.webp";
+import {
+  BRAND,
+  EMAIL,
+  PHONE_DISPLAY,
+  SOCIALS,
+  STREET,
+  TEL_URL,
+} from "@/lib/contact";
+import { PRODUCTS } from "@/lib/products";
+
+const MAP_URL =
+  "https://www.google.com/maps/search/?api=1&query=Radhika+Theatre+Girmajipet+Warangal";
+
+const link = "block py-1.5 [overflow-wrap:anywhere] hover:text-gold";
+
+const SOCIAL_ICONS = { Instagram, Facebook, Twitter };
+const socialIcon =
+  "grid h-11 w-11 place-items-center rounded-full border border-white/25";
 
 export function AppFooter() {
   return (
-    <footer className="mt-16 border-t bg-navy text-primary-foreground">
-      <div className="mx-auto grid max-w-7xl grid-cols-1 gap-10 px-4 py-12 sm:px-6 md:grid-cols-4">
-        <div>
-          <div className="flex items-center gap-2">
-            <div className="grid h-10 w-10 place-items-center overflow-hidden rounded-xl bg-white">
-              <img src={sbLogo} alt="JustPrint SB logo" className="h-full w-full object-contain p-0.5" />
+    <footer
+      id="contact"
+      className="mt-12 border-t-[3px] border-gold bg-[linear-gradient(160deg,var(--navy-light),var(--navy)_60%)] text-white lg:mt-20"
+    >
+      <div className="mx-auto max-w-[1300px] px-[18px]">
+        <div className="grid grid-cols-1 gap-8 pb-8 pt-12 sm:grid-cols-2 lg:grid-cols-[1.1fr_1.4fr_1.2fr_1fr]">
+          <div>
+            <img
+              src={logoGold}
+              alt={BRAND}
+              width={600}
+              height={266}
+              loading="lazy"
+              className="h-auto w-[230px]"
+            />
+            <div className="mt-5 flex gap-3">
+              {SOCIALS.map(({ name, url }) => {
+                const Icon = SOCIAL_ICONS[name];
+                return url ? (
+                  <a
+                    key={name}
+                    href={url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={name}
+                    className={`${socialIcon} hover:border-gold hover:text-gold`}
+                  >
+                    <Icon className="h-5 w-5" />
+                  </a>
+                ) : (
+                  <span
+                    key={name}
+                    role="img"
+                    aria-label={name}
+                    className={socialIcon}
+                  >
+                    <Icon className="h-5 w-5" />
+                  </span>
+                );
+              })}
             </div>
-            <div className="font-display text-lg font-semibold">JustPrint.com</div>
           </div>
-          <p className="mt-3 text-sm text-white/70">
-            India's most automated online printing press. Live pricing, file checks and same-day dispatch.
-          </p>
-        </div>
 
-        <div>
-          <div className="text-sm font-semibold text-white">Shop</div>
-          <ul className="mt-3 space-y-2 text-sm text-white/70">
-            <li><Link to="/products" className="hover:text-teal">All products</Link></li>
-            <li><Link to="/products/bill-books" className="hover:text-teal">Bill books</Link></li>
-            <li><Link to="/products/hospital-files" className="hover:text-teal">Hospital files</Link></li>
-            <li><Link to="/products/plastic-patient-files" className="hover:text-teal">Plastic patient files</Link></li>
-            <li><Link to="/products/xray-covers" className="hover:text-teal">X-ray covers</Link></li>
-            <li><Link to="/products/wedding-cards" className="hover:text-teal">Wedding cards</Link></li>
-            <li><Link to="/products/tshirt-printing" className="hover:text-teal">T-shirt printing</Link></li>
-          </ul>
-        </div>
+          <div>
+            <h3 className="mb-2 text-lg font-semibold text-gold">Products</h3>
+            <div className="columns-2 text-[15px]">
+              {PRODUCTS.map((p) => (
+                <Link
+                  key={p.slug}
+                  to="/products/$slug"
+                  params={{ slug: p.slug }}
+                  className={`${link} break-inside-avoid`}
+                >
+                  {p.name}
+                </Link>
+              ))}
+            </div>
+          </div>
 
-        <div>
-          <div className="text-sm font-semibold text-white">Support</div>
-          <ul className="mt-3 space-y-2 text-sm text-white/70">
-            <li><Link to="/tracker" className="hover:text-teal">Track my order</Link></li>
-            <li><Link to="/studio" className="hover:text-teal">Design studio</Link></li>
-            <li><Link to="/profile" className="hover:text-teal">My profile</Link></li>
-            <li>
-              <a href="https://wa.me/918639736631" target="_blank" rel="noopener noreferrer" className="hover:text-teal">
-                WhatsApp support
-              </a>
-            </li>
-          </ul>
-        </div>
+          <div>
+            <h3 className="mb-2 text-lg font-semibold text-gold">Contact us</h3>
+            <a href={TEL_URL} className={link}>
+              {PHONE_DISPLAY}
+            </a>
+            <a href={`mailto:${EMAIL}`} className={link}>
+              {EMAIL}
+            </a>
+            <a
+              href={MAP_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={link}
+            >
+              {STREET}, Warangal
+            </a>
+          </div>
 
-        <div>
-          <div className="text-sm font-semibold text-white">Office &amp; Press</div>
-          <ul className="mt-3 space-y-3 text-sm text-white/70">
-            <li className="flex gap-2">
-              <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-teal" />
-              <span>
-                JustPrint Press Pvt. Ltd.<br />
-                Hunter Road, Hanamkonda,<br />
-                Warangal, Telangana 506001,<br />
-                India
-              </span>
-            </li>
-            <li className="flex items-center gap-2">
-              <Phone className="h-4 w-4 shrink-0 text-teal" />
-              <a href="tel:+918639736631" className="hover:text-teal">+91 86397 36631</a>
-            </li>
-            <li className="flex items-center gap-2">
-              <Mail className="h-4 w-4 shrink-0 text-teal" />
-              <a href="mailto:hello@justprint.com" className="hover:text-teal">hello@justprint.com</a>
-            </li>
-            <li className="flex items-center gap-2">
-              <Clock className="h-4 w-4 shrink-0 text-teal" />
-              <span>Mon–Sat · 9:00 AM – 8:00 PM</span>
-            </li>
-          </ul>
+          <div className="self-start rounded-2xl border border-white/20 bg-white/5 p-5">
+            <div className="font-display text-2xl font-semibold leading-tight">
+              Need it urgently?
+            </div>
+            <p className="mt-3">
+              Use the emergency box and we will reply on WhatsApp.
+            </p>
+            <Link to="/" hash="urgent" className={`${link} underline`}>
+              Go to emergency work
+            </Link>
+          </div>
         </div>
-      </div>
-      <div className="border-t border-white/10">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-4 text-xs text-white/60 sm:px-6">
-          <span>© {new Date().getFullYear()} JustPrint.com — All rights reserved.</span>
-          <span>Made with love in Warangal, Telangana</span>
+        {/* Bottom space keeps the floating WhatsApp button off the text */}
+        <div className="border-t border-white/15 pb-24 pt-4 text-sm text-white/70">
+          © {new Date().getFullYear()} {BRAND}, Warangal
         </div>
       </div>
     </footer>

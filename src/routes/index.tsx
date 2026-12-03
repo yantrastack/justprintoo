@@ -1,202 +1,257 @@
+import { useEffect, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, Sparkles, Truck, ShieldCheck, Clock } from "lucide-react";
-import { PRODUCTS, CATEGORIES, formatINR } from "@/lib/products";
-import { Button } from "@/components/ui/button";
-import founderImg from "@/assets/team/founder.jpg.asset.json";
-import ceoImg from "@/assets/team/ceo.png.asset.json";
-import sbLogo from "@/assets/brand/sb-logo.jpg";
+import { Check } from "lucide-react";
+import { PRODUCTS } from "@/lib/products";
+import shivaImg from "@/assets/team/shiva-kumar.webp";
+import ganeshImg from "@/assets/team/ganesh.webp";
+import maheshImg from "@/assets/team/mahesh.webp";
+import nagarajuImg from "@/assets/team/nagaraju.webp";
 import { UrgentRequestBar } from "@/components/urgent-request";
-import { PressCarousel } from "@/components/press-carousel";
-import { InquiryForm } from "@/components/inquiry-form";
+import { HeroSlider } from "@/components/hero-slider";
+import { DesignCarousel } from "@/components/design-carousel";
+import { AskCard, ProductCard } from "@/components/product-card";
+import { QUOTE_URL } from "@/components/whatsapp-bar";
+import { BRAND } from "@/lib/contact";
 import { canonical, socialMeta } from "@/lib/seo";
 
-const HOME_TITLE = "JustPrint Warangal — Printing Shop for Visiting Cards, Bill Books & T-Shirts";
-const HOME_DESCRIPTION =
-  "JustPrint is a printing press in Hanamkonda, Warangal. Order visiting cards, business cards, bill books, wedding cards, hospital files, t-shirt printing, rubber stamps, pamphlets and flyers with live pricing and same-day rush dispatch.";
+const HOME_TITLE = `${BRAND} Warangal — T-Shirts, Flex Banners, Visiting Cards & Bill Books`;
+const HOME_DESCRIPTION = `${BRAND} is a printing press in Girmajipet, Warangal. Order t-shirts, flex banners, caps, photo frames, key-chains, hospital files, visiting cards, bill books, pamphlets, rubber stamps and invitation cards.`;
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
       { title: HOME_TITLE },
       { name: "description", content: HOME_DESCRIPTION },
-      ...socialMeta({ title: HOME_TITLE, description: HOME_DESCRIPTION, path: "/" }),
+      ...socialMeta({
+        title: HOME_TITLE,
+        description: HOME_DESCRIPTION,
+        path: "/",
+      }),
     ],
     links: [canonical("/")],
   }),
   component: Home,
 });
 
+const BENEFITS = [
+  `${PRODUCTS.length} print products`,
+  "Telugu and English designs",
+  "Order on WhatsApp",
+  "Emergency work accepted",
+];
+
+const STEPS = [
+  "Choose a product",
+  "Message us on WhatsApp",
+  "Confirm and print",
+];
+
+const LOCAL = [
+  {
+    title: "For business",
+    text: "Visiting cards, bill books, pamphlets, rubber stamps and flex banners.",
+  },
+  {
+    title: "For hospitals",
+    text: "Patient files, case sheets and printed stationery.",
+  },
+  {
+    title: "For families and gifts",
+    text: "Invitation cards, photo frames, key-chains, t-shirts and caps.",
+  },
+];
+
+const TEAM = [
+  { img: shivaImg, name: "Ch. Shiva Kumar", role: "Founder" },
+  { img: ganeshImg, name: "K. Ganesh", role: "Chief Executive Officer" },
+  { img: maheshImg, name: "Mahesh", role: "Co-Partner" },
+  { img: nagarajuImg, name: "M. Nagaraju", role: "Co-Partner" },
+];
+
+const wrap = "mx-auto max-w-[1300px] px-[18px]";
+const pad = "py-[clamp(44px,6vw,80px)]";
+const h2 =
+  "text-balance text-[clamp(1.8rem,3.8vw,2.9rem)] font-bold leading-[1.12] text-navy";
+const ink =
+  "absolute aspect-square w-[clamp(130px,15vw,190px)] animate-register rounded-full mix-blend-screen motion-reduce:animate-none";
+
 function Home() {
-  const featured = PRODUCTS.slice(0, 6);
+  // One switch for everything that moves by itself: slides, product strip and 3D row.
+  const [playing, setPlaying] = useState(true);
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches)
+      setPlaying(false);
+  }, []);
 
   return (
-    <div className="min-w-0">
-      {/* Hero */}
-      <section className="relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-hero" />
-        <div className="absolute inset-0 opacity-30 [background-image:radial-gradient(circle_at_20%_20%,white_1px,transparent_1px)] [background-size:24px_24px]" />
-        <div className="relative mx-auto grid max-w-7xl grid-cols-1 gap-10 px-4 py-14 sm:px-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:py-20">
-          <div className="min-w-0 text-primary-foreground">
-            <div className="inline-flex items-center gap-3 rounded-2xl border border-white/20 bg-white/10 px-3 py-2 backdrop-blur">
-              <div className="grid h-10 w-10 place-items-center overflow-hidden rounded-xl bg-white shadow-teal">
-                <img src={sbLogo} alt="SB logo" className="h-full w-full object-contain p-0.5" />
-              </div>
-              <div className="leading-tight">
-                <div className="font-display text-xl font-semibold tracking-tight text-gold sm:text-2xl">JustPrint</div>
-                <div className="text-[10px] uppercase tracking-[0.22em] text-white/60">Since Warangal · SB Group</div>
-              </div>
-            </div>
-            <h1 className="mt-5 font-display text-4xl font-semibold leading-[1.05] sm:text-5xl lg:text-6xl">
-              Printing that prices itself,<br />
-              <span className="text-teal">in real time.</span>
-            </h1>
-            <p className="mt-5 max-w-xl text-base text-white/75 sm:text-lg">
-              Upload your artwork, pick paper &amp; finish, and watch the price update instantly.
-              From bill books to wedding invites — dispatched from our fully-automated press.
-            </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Button asChild size="lg" className="rounded-full bg-teal text-teal-foreground shadow-teal hover:bg-teal/90">
-                <Link to="/products">Start an order <ArrowRight className="ml-1 h-4 w-4" /></Link>
-              </Button>
-              <Button asChild size="lg" variant="outline" className="rounded-full border-white/30 bg-transparent text-white hover:bg-white/10 hover:text-white">
-                <Link to="/tracker">Track my order</Link>
-              </Button>
-            </div>
-            <div className="mt-10 grid max-w-lg grid-cols-3 gap-4 text-xs text-white/70">
-              {[
-                { icon: Clock, k: "24hr", v: "Rush dispatch" },
-                { icon: ShieldCheck, k: "100%", v: "Colour guarantee" },
-                { icon: Truck, k: "Pan-India", v: "Delivery" },
-              ].map((s) => (
-                <div key={s.v} className="rounded-2xl border border-white/10 bg-white/5 p-3">
-                  <s.icon className="h-4 w-4 text-teal" />
-                  <div className="mt-2 font-display text-lg font-semibold text-white">{s.k}</div>
-                  <div>{s.v}</div>
-                </div>
-              ))}
-            </div>
-          </div>
+    <>
+      <div className={`${wrap} space-y-5 pt-[18px]`}>
+        <HeroSlider
+          playing={playing}
+          onTogglePlay={() => setPlaying((p) => !p)}
+        />
+        <UrgentRequestBar />
+      </div>
 
-          <div className="relative min-w-0">
-            <PressCarousel />
-            <div className="mt-4">
-              <UrgentRequestBar />
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Categories */}
-      <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6">
-        <div className="flex flex-wrap items-end justify-between gap-3">
+      <section
+        id="designs"
+        className="bg-[linear-gradient(var(--background),var(--tint))] pb-8 pt-[clamp(44px,6vw,80px)]"
+      >
+        <div
+          className={`${wrap} flex flex-wrap items-end justify-between gap-x-6 gap-y-3`}
+        >
           <div>
-            <h2 className="font-display text-2xl font-semibold sm:text-3xl">Shop by category</h2>
-            <p className="text-sm text-muted-foreground">Everything you can print with us, organised.</p>
+            <p className="eyebrow">Design collection</p>
+            <h2 className={h2}>
+              Flip through <span className="text-ink">our designs</span>
+            </h2>
           </div>
-          <Button asChild variant="ghost" className="text-teal hover:text-teal">
-            <Link to="/products">Browse all <ArrowRight className="ml-1 h-4 w-4" /></Link>
-          </Button>
+          <Link to="/products" className="btn-line">
+            View all products
+          </Link>
         </div>
-        <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
-          {CATEGORIES.map((c) => {
-            const count = PRODUCTS.filter((p) => p.category === c.id).length;
-            return (
-              <Link
-                key={c.id}
-                to="/products"
-                search={{ cat: c.id }}
-                className="group rounded-3xl border bg-card p-6 transition hover:-translate-y-0.5 hover:border-teal/50 hover:shadow-elegant"
-              >
-                <div className="flex items-center justify-between">
-                  <div className="grid h-11 w-11 place-items-center rounded-2xl bg-secondary text-navy">
-                    <Sparkles className="h-5 w-5" />
-                  </div>
-                  <span className="text-xs text-muted-foreground">{count} products</span>
-                </div>
-                <div className="mt-5 font-display text-xl font-semibold text-navy">{c.label}</div>
-                <p className="mt-1 text-sm text-muted-foreground">{c.blurb}</p>
-                <div className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-teal">
-                  Explore <ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-0.5" />
-                </div>
-              </Link>
-            );
-          })}
-        </div>
+        <DesignCarousel playing={playing} />
       </section>
 
-      {/* Featured products */}
-      <section className="mx-auto max-w-7xl px-4 pb-16 sm:px-6">
-        <h2 className="font-display text-2xl font-semibold sm:text-3xl">Popular right now</h2>
-        <div className="mt-6 grid grid-cols-2 gap-4 md:grid-cols-3">
-          {featured.map((p) => (
-            <Link
-              key={p.slug}
-              to="/products/$slug"
-              params={{ slug: p.slug }}
-              className="group overflow-hidden rounded-2xl border bg-card transition hover:-translate-y-0.5 hover:shadow-elegant"
-            >
-              <div className={`relative aspect-[5/4] w-full overflow-hidden bg-gradient-to-br ${p.color}`}>
-                <img
-                  src={p.image}
-                  alt={p.name}
-                  loading="lazy"
-                  width={1024}
-                  height={1024}
-                  className="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-105"
-                />
-              </div>
-              <div className="p-4">
-                <div className="flex items-center justify-between gap-2">
-                  <div className="min-w-0">
-                    <div className="truncate font-medium text-navy">{p.name}</div>
-                    <div className="truncate text-xs text-muted-foreground">{p.tagline}</div>
-                  </div>
-                  <div className="shrink-0 text-right text-xs text-muted-foreground">
-                    from
-                    <div className="font-display text-sm font-semibold text-teal">
-                      {formatINR(Math.round(p.basePrice * Math.max(p.minQty, 50)))}
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </Link>
+      <div className="bg-navy text-white">
+        <ul
+          className={`${wrap} grid grid-cols-2 gap-3.5 py-[22px] lg:grid-cols-4`}
+        >
+          {BENEFITS.map((b) => (
+            <li key={b} className="flex items-center gap-2.5 font-semibold">
+              <Check className="h-6 w-6 shrink-0 text-gold" strokeWidth={2.6} />{" "}
+              {b}
+            </li>
           ))}
+        </ul>
+      </div>
+
+      {/* Products, in the client's order */}
+      <section className={`${wrap} ${pad}`}>
+        <p className="eyebrow">Our products</p>
+        <h2 className={h2}>
+          One press for your{" "}
+          <span className="text-ink">shop, events and family</span>
+        </h2>
+        <div className="product-grid mt-6">
+          {PRODUCTS.map((p) => (
+            <ProductCard key={p.slug} product={p} />
+          ))}
+          <AskCard />
         </div>
       </section>
 
-      {/* Leadership team — compact */}
-      <section className="mx-auto max-w-4xl px-4 pb-14 sm:px-6">
-        <div className="text-center">
-          <div className="inline-flex items-center gap-2 rounded-full bg-teal/10 px-3 py-1 text-[11px] font-medium text-teal">
-            <Sparkles className="h-3 w-3" /> Our leadership
+      <section id="about" className={`bg-tint ${pad}`}>
+        <div
+          className={`${wrap} grid grid-cols-1 items-center gap-8 lg:grid-cols-2 lg:gap-14`}
+        >
+          <div className="rise relative min-h-[330px] overflow-hidden rounded-[26px] bg-[linear-gradient(140deg,var(--navy-light),var(--navy)_70%)] px-[30px] pb-[150px] pt-[30px] font-display text-[clamp(2.5rem,5vw,4.2rem)] font-bold leading-[1.02] text-white">
+            <span
+              aria-hidden="true"
+              className={`${ink} -bottom-[34px] right-[84px] bg-[#008fc4]`}
+            />
+            <span
+              aria-hidden="true"
+              className={`${ink} -bottom-[30px] -right-5 bg-[#c4007a] [animation-delay:-2s]`}
+            />
+            <span
+              aria-hidden="true"
+              className={`${ink} bottom-10 right-8 bg-[#a88a00] [animation-delay:-4s]`}
+            />
+            <span className="relative">
+              from
+              <br />
+              <span className="text-gold">file</span>
+              <br />
+              to finish.
+            </span>
           </div>
-          <h2 className="mt-2 font-display text-xl font-semibold text-navy sm:text-2xl">The people behind JustPrint</h2>
+          <div>
+            <p className="eyebrow">How it works</p>
+            <h2 className={h2}>
+              Send the idea.{" "}
+              <span className="text-ink">Collect the print.</span>
+            </h2>
+            <p className="mt-3 text-muted-foreground">
+              Bring a ready design, or just your text, photos and logo. We agree
+              the design and price with you before printing.
+            </p>
+            <ol className="mt-6 grid grid-cols-3 gap-3.5 border-t border-navy/20 pt-5">
+              {STEPS.map((s, i) => (
+                <li key={s} className="font-medium text-navy">
+                  <span
+                    aria-hidden="true"
+                    className="block font-display text-3xl font-bold text-ink"
+                  >
+                    {i + 1}
+                  </span>
+                  {s}
+                </li>
+              ))}
+            </ol>
+          </div>
         </div>
-        <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
-          {[
-            { img: founderImg.url, name: "Ch. Shivaa Kumar", role: "Founder", blurb: "Two decades of print craftsmanship." },
-            { img: ceoImg.url, name: "K. Ganesh", role: "Chief Executive Officer", blurb: "Leads operations & customer experience." },
-          ].map((m) => (
-            <div key={m.name} className="flex items-center gap-3 rounded-2xl border bg-card p-3 transition hover:shadow-elegant">
-              <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-secondary">
-                <img
-                  src={m.img}
-                  alt={`${m.name}, ${m.role}`}
-                  loading="lazy"
-                  className="absolute inset-0 h-full w-full object-cover object-top"
-                />
-              </div>
-              <div className="min-w-0">
-                <div className="text-[10px] font-medium uppercase tracking-widest text-teal">{m.role}</div>
-                <div className="truncate font-display text-sm font-semibold text-navy">{m.name}</div>
-                <p className="mt-0.5 truncate text-xs text-muted-foreground">{m.blurb}</p>
-              </div>
+      </section>
+
+      <section className={`${wrap} ${pad}`}>
+        <p className="eyebrow">Girmajipet, Warangal</p>
+        <h2 className={h2}>
+          Your local press for{" "}
+          <span className="text-ink">business and celebrations</span>
+        </h2>
+        <div className="mt-6 grid grid-cols-1 gap-3.5 md:grid-cols-3">
+          {LOCAL.map((l) => (
+            <div key={l.title} className="rise rounded-2xl border bg-white p-5">
+              <h3 className="text-xl font-bold text-navy">{l.title}</h3>
+              <p className="mt-1.5 text-muted-foreground">{l.text}</p>
             </div>
           ))}
         </div>
       </section>
 
-      <InquiryForm />
-    </div>
+      <section className={`${wrap} pb-[clamp(44px,6vw,80px)]`}>
+        <p className="eyebrow">Our team</p>
+        <h2 className={h2}>The people behind {BRAND}</h2>
+        <ul className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {TEAM.map((m) => (
+            <li key={m.name} className="flex items-center gap-3.5">
+              <img
+                src={m.img}
+                alt=""
+                loading="lazy"
+                width={72}
+                height={72}
+                className="h-[72px] w-[72px] shrink-0 rounded-full border-[3px] border-teal object-cover object-top"
+              />
+              <div>
+                <div className="font-display text-lg font-semibold leading-tight text-navy">
+                  {m.name}
+                </div>
+                <div className="text-sm text-muted-foreground">{m.role}</div>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <div className={wrap}>
+        <div className="rise rounded-[26px] bg-[radial-gradient(circle_at_85%_0,#0d7c8b,transparent_50%),linear-gradient(120deg,var(--navy),var(--navy-light))] px-5 py-[clamp(36px,6vw,70px)] text-center text-white">
+          <h2 className="text-balance text-[clamp(1.8rem,3.8vw,2.9rem)] font-bold leading-[1.12]">
+            What can we print for you?
+          </h2>
+          <p className="mt-3 text-white/80">
+            Tell us the product, quantity and date you need it.
+          </p>
+          <a
+            href={QUOTE_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn-gold mt-5"
+          >
+            Message us on WhatsApp
+          </a>
+        </div>
+      </div>
+    </>
   );
 }

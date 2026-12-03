@@ -11,13 +11,14 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
-import { ORGANIZATION_JSONLD } from "../lib/seo";
-import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
-import { AppSidebar } from "@/components/app-sidebar";
+import { ORGANIZATION_JSONLD, SITE_KEYWORDS, SITE_NAME } from "../lib/seo";
 import { AppHeader } from "@/components/app-header";
 import { AppFooter } from "@/components/app-footer";
-import { WhatsAppTopBar, WhatsAppFloat } from "@/components/whatsapp-bar";
+import { WhatsAppFloat } from "@/components/whatsapp-bar";
 import { Toaster } from "@/components/ui/sonner";
+
+const ROOT_TITLE = `${SITE_NAME} — Printing Press in Girmajipet, Warangal`;
+const ROOT_DESCRIPTION = `${SITE_NAME} is a printing press in Girmajipet, Warangal for t-shirts, flex banners, caps, photo frames, key-chains, hospital files, visiting cards, bill books, pamphlets, rubber stamps and invitation cards.`;
 
 function NotFoundComponent() {
   return (
@@ -73,17 +74,23 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "JustPrint — Printing Press in Hanamkonda, Warangal" },
-      { name: "description", content: "JustPrint is a printing press in Hanamkonda, Warangal for visiting cards, bill books, wedding cards, hospital files, t-shirt printing, rubber stamps, pamphlets and flyers with live pricing." },
-      { name: "author", content: "JustPrint" },
-      { property: "og:site_name", content: "JustPrint" },
+      { title: ROOT_TITLE },
+      { name: "description", content: ROOT_DESCRIPTION },
+      { name: "keywords", content: SITE_KEYWORDS },
+      { name: "author", content: SITE_NAME },
+      // Cart, checkout and unknown products override this with noindex.
+      { name: "robots", content: "index, follow, max-image-preview:large" },
+      { name: "theme-color", content: "#12336b" },
+      { name: "geo.region", content: "IN-TG" },
+      { name: "geo.placename", content: "Warangal" },
+      { property: "og:site_name", content: SITE_NAME },
       { property: "og:locale", content: "en_IN" },
-      { property: "og:title", content: "JustPrint — Printing Press in Hanamkonda, Warangal" },
-      { property: "og:description", content: "JustPrint is a printing press in Hanamkonda, Warangal for visiting cards, bill books, wedding cards, hospital files, t-shirt printing, rubber stamps, pamphlets and flyers with live pricing." },
+      { property: "og:title", content: ROOT_TITLE },
+      { property: "og:description", content: ROOT_DESCRIPTION },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:title", content: "JustPrint — Printing Press in Hanamkonda, Warangal" },
-      { name: "twitter:description", content: "JustPrint is a printing press in Hanamkonda, Warangal for visiting cards, bill books, wedding cards, hospital files, t-shirt printing, rubber stamps, pamphlets and flyers with live pricing." },
+      { name: "twitter:title", content: ROOT_TITLE },
+      { name: "twitter:description", content: ROOT_DESCRIPTION },
       { "script:ld+json": ORGANIZATION_JSONLD },
     ],
     links: [
@@ -92,6 +99,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&display=swap" },
       { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
+      { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
     ],
   }),
   shellComponent: RootShell,
@@ -116,19 +124,15 @@ function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   return (
     <QueryClientProvider client={queryClient}>
-      <SidebarProvider>
-        <AppSidebar />
-        <SidebarInset className="min-w-0 bg-background">
-          <WhatsAppTopBar />
-          <AppHeader />
-          <main className="min-w-0 flex-1">
-            <Outlet />
-          </main>
-          <AppFooter />
-        </SidebarInset>
-        <WhatsAppFloat />
-        <Toaster position="top-right" richColors />
-      </SidebarProvider>
+      <div className="flex min-h-dvh flex-col">
+        <AppHeader />
+        <main className="min-w-0 flex-1 overflow-x-clip">
+          <Outlet />
+        </main>
+        <AppFooter />
+      </div>
+      <WhatsAppFloat />
+      <Toaster position="top-right" richColors />
     </QueryClientProvider>
   );
 }

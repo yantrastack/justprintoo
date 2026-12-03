@@ -44,8 +44,25 @@ function isH3SwallowedErrorBody(body: string): boolean {
   }
 }
 
+// Pages removed in the Justprinto.com update; keeps old links and search results working.
+const REDIRECTS: Record<string, string> = {
+  "/studio": "/",
+  "/agents": "/",
+  "/tracker": "/",
+  "/profile": "/",
+  "/products/letterheads": "/products",
+  "/products/plastic-patient-files": "/products/hospital-files",
+  "/products/xray-covers": "/products/hospital-files",
+  "/products/wedding-cards": "/products/invitation-cards",
+  "/products/birthday-cards": "/products/invitation-cards",
+  "/products/saree-function-cards": "/products/invitation-cards",
+  "/products/death-ceremony-cards": "/products/invitation-cards",
+};
+
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
+    const target = REDIRECTS[new URL(request.url).pathname.replace(/\/$/, "")];
+    if (target) return new Response(null, { status: 301, headers: { location: target } });
     try {
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);

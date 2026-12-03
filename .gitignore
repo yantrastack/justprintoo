@@ -3,3 +3,5 @@ __MACOSX/
 .DS_Store
 .output/
 .wrangler/
+# Client originals (70 MB); web versions live in src/assets
+client-assets/
